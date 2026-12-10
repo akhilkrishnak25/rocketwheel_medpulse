@@ -12,6 +12,8 @@ router.use(authenticate, requireRole(['SUPER_ADMIN']));
 router.get('/metrics', SuperAdminController.getMetrics);
 router.get('/audit-logs', SuperAdminController.getAuditLogs);
 router.get('/users', SuperAdminController.getAllUsers);
+router.get('/registered-users', SuperAdminController.getRegisteredUsers);
+router.get('/registered-users/:id', SuperAdminController.getRegisteredUserById);
 
 // Hospital Management & Approvals
 router.get('/pending-hospitals', SuperAdminController.getPendingHospitals);

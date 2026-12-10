@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { SuperAdminService } from '../services/superAdmin.service';
 import { PlatformFeeService } from '../services/platformFee.service';
+import { PublicUserService } from '../services/publicUser.service';
 import { successResponse, errorResponse } from '../utils/response';
 import {
   createHospitalSchema,
@@ -158,6 +159,32 @@ export class SuperAdminController {
       return successResponse(res, users, 'System users retrieved');
     } catch (error: any) {
       return errorResponse(res, error.message || 'Failed to fetch users', 500);
+    }
+  }
+
+  static async getRegisteredUsers(req: Request, res: Response) {
+    try {
+      const { search, sortOrder } = req.query;
+      const result = await PublicUserService.listRegisteredUsers({
+        search: search as string | undefined,
+        sortOrder: sortOrder === 'asc' ? 'asc' : 'desc',
+      });
+      return successResponse(res, result, 'Registered users retrieved');
+    } catch (error: any) {
+      return errorResponse(res, error.message || 'Failed to fetch registered users', 500);
+    }
+  }
+
+  static async getRegisteredUserById(req: Request, res: Response) {
+    try {
+      const id = req.params.id as string;
+      const user = await PublicUserService.getRegisteredUserDetails(id);
+      if (!user) {
+        return errorResponse(res, 'Registered user not found', 404);
+      }
+      return successResponse(res, user, 'Registered user details retrieved');
+    } catch (error: any) {
+      return errorResponse(res, error.message || 'Failed to fetch user details', 500);
     }
   }
 

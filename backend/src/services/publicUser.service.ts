@@ -173,4 +173,86 @@ export class PublicUserService {
 
     return updated;
   }
+
+  /**
+   * Super Admin: list all registered website visitors/customers with search & date sort
+   */
+  static async listRegisteredUsers(params?: {
+    search?: string;
+    sortOrder?: 'asc' | 'desc';
+  }) {
+    const cleanSearch = (params?.search || '').trim();
+    const sortOrder: 'asc' | 'desc' = params?.sortOrder === 'asc' ? 'asc' : 'desc';
+
+    const where = cleanSearch
+      ? {
+          OR: [
+            { fullName: { contains: cleanSearch, mode: 'insensitive' as const } },
+            { mobileNumber: { contains: cleanSearch, mode: 'insensitive' as const } },
+            { id: { contains: cleanSearch, mode: 'insensitive' as const } },
+          ],
+        }
+      : {};
+
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+
+    const [users, totalCount, todayCount] = await Promise.all([
+      prisma.registeredUser.findMany({
+        where,
+        orderBy: { createdAt: sortOrder },
+        include: {
+          _count: {
+            select: {
+              bloodRequests: true,
+              notifications: true,
+            },
+          },
+        },
+      }),
+      prisma.registeredUser.count(),
+      prisma.registeredUser.count({
+        where: { createdAt: { gte: startOfToday } },
+      }),
+    ]);
+
+    return {
+      users,
+      totalCount,
+      filteredCount: users.length,
+      todayCount,
+    };
+  }
+
+  /**
+   * Super Admin: view full individual registered user details
+   */
+  static async getRegisteredUserDetails(id: string) {
+    return prisma.registeredUser.findUnique({
+      where: { id },
+      include: {
+        bloodRequests: {
+          orderBy: { createdAt: 'desc' },
+          take: 25,
+        },
+        notifications: {
+          orderBy: { createdAt: 'desc' },
+          take: 25,
+          select: {
+            id: true,
+            type: true,
+            title: true,
+            isRead: true,
+            createdAt: true,
+          },
+        },
+        _count: {
+          select: {
+            bloodRequests: true,
+            notifications: true,
+          },
+        },
+      },
+    });
+  }
 }

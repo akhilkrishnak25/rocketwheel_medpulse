@@ -195,7 +195,7 @@ export const FirstTimeProfileModal: React.FC = () => {
                 isLoading={isSavingSetup}
                 className="w-full bg-royal-600 hover:bg-royal-700 text-white font-extrabold py-3 rounded-xl shadow-md"
               >
-                Save & Continue <ArrowRight className="w-4 h-4 ml-1.5" />
+                Continue <ArrowRight className="w-4 h-4 ml-1.5" />
               </Button>
             </form>
           </div>

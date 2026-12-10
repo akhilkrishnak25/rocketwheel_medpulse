@@ -820,6 +820,28 @@ export interface RegisteredUser {
   lastSeenAt: string;
   createdAt: string;
   updatedAt: string;
+  _count?: {
+    bloodRequests: number;
+    notifications: number;
+  };
+}
+
+export interface RegisteredUserListResponse {
+  users: RegisteredUser[];
+  totalCount: number;
+  filteredCount: number;
+  todayCount: number;
+}
+
+export interface RegisteredUserDetail extends RegisteredUser {
+  bloodRequests: BloodRequest[];
+  notifications: Array<{
+    id: string;
+    type: string;
+    title: string;
+    isRead: boolean;
+    createdAt: string;
+  }>;
 }
 
 export interface BloodRequest {

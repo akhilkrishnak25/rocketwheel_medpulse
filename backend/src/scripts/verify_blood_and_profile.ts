@@ -237,6 +237,43 @@ async function main() {
     assert(updatedReq.status === 'FULFILLED', 'BloodRequest status should be FULFILLED');
     console.log('  ✓ Fulfilled status saved & automatic Socket.IO fulfilled alert verified.\n');
 
+    // 7. Super Admin Registered Users Management (Search, Sort by Date, Total Count, Details)
+    console.log('7. Testing Super Admin Registered Users Listing, Search, Sort & Details...');
+    const allUsersDesc = await PublicUserService.listRegisteredUsers({ sortOrder: 'desc' });
+    assert(allUsersDesc.totalCount >= 3, `Expected totalCount >= 3, got ${allUsersDesc.totalCount}`);
+    assert(
+      new Date(allUsersDesc.users[0].createdAt).getTime() >=
+        new Date(allUsersDesc.users[allUsersDesc.users.length - 1].createdAt).getTime(),
+      'Expected descending registration date order'
+    );
+
+    const allUsersAsc = await PublicUserService.listRegisteredUsers({ sortOrder: 'asc' });
+    assert(
+      new Date(allUsersAsc.users[0].createdAt).getTime() <=
+        new Date(allUsersAsc.users[allUsersAsc.users.length - 1].createdAt).getTime(),
+      'Expected ascending registration date order'
+    );
+
+    const byName = await PublicUserService.listRegisteredUsers({ search: 'ravi kumar updated' });
+    assert(
+      byName.users.some((u) => u.id === u1Res.user.id),
+      'Case-insensitive name search should find registered user'
+    );
+
+    const byMobile = await PublicUserService.listRegisteredUsers({ search: u2Res.user.mobileNumber });
+    assert(
+      byMobile.users.some((u) => u.id === u2Res.user.id),
+      'Mobile number search should find registered user'
+    );
+
+    const userDetail = await PublicUserService.getRegisteredUserDetails(u1Res.user.id);
+    assert(Boolean(userDetail), 'Expected individual registered user details');
+    assert(
+      (userDetail?.bloodRequests || []).some((r) => r.id === createdReq.bloodRequest.id),
+      'Expected user details to include submitted blood request'
+    );
+    console.log(`  ✓ Super Admin Users list verified (totalCount=${allUsersDesc.totalCount}, search, date sort, details).\n`);
+
     console.log('====================================================');
     console.log('ALL PROFILE & EMERGENCY BLOOD TESTS PASSED! ✓');
     console.log('====================================================');

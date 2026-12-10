@@ -7,6 +7,8 @@ import {
   HospitalPlatformFee,
   HospitalPlatformFeeConfigItem,
   PlatformFeeRevenueReport,
+  RegisteredUserDetail,
+  RegisteredUserListResponse,
 } from '../types';
 
 export const superAdminApi = {
@@ -265,4 +267,17 @@ export const superAdminApi = {
       redemptions: CouponRedemption[];
     }>(`/super-admin/coupons/redemptions${qs ? `?${qs}` : ''}`);
   },
+
+  // Registered Website Users / Visitors (Customer Profiles)
+  getRegisteredUsers: (params?: { search?: string; sortOrder?: 'asc' | 'desc' }) => {
+    const query = new URLSearchParams();
+    if (params?.search) query.append('search', params.search);
+    if (params?.sortOrder) query.append('sortOrder', params.sortOrder);
+    const qs = query.toString();
+    return api.get<RegisteredUserListResponse>(
+      `/super-admin/registered-users${qs ? `?${qs}` : ''}`
+    );
+  },
+  getRegisteredUserDetails: (id: string) =>
+    api.get<RegisteredUserDetail>(`/super-admin/registered-users/${id}`),
 };
