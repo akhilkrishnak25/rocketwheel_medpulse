@@ -9,6 +9,7 @@ import {
   X,
   ShieldAlert,
   Clock,
+  Droplets,
 } from 'lucide-react';
 
 export const MobileBottomNav: React.FC = () => {
@@ -134,6 +135,21 @@ export const MobileBottomNav: React.FC = () => {
             </p>
 
             <div className="space-y-3">
+              <Link
+                to="/emergency-blood"
+                onClick={() => setEmergencyModalOpen(false)}
+                className="flex items-center justify-between p-3.5 rounded-2xl bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-md"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-white/20 text-white flex items-center justify-center">
+                    <Droplets className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-black">Emergency Blood Requests (SOS)</div>
+                    <div className="text-[11px] text-rose-100">Raise urgent request or help donors</div>
+                  </div>
+                </div>
+              </Link>
               <a
                 href="tel:+919182238568"
                 className="flex items-center justify-between p-3.5 rounded-2xl bg-royal-50 border border-royal-200 text-royal-700 hover:bg-royal-100 transition-colors"

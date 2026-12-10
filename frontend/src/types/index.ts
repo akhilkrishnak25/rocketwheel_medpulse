@@ -808,3 +808,70 @@ export interface CouponValidationResponse {
   appliedCoupons: AppliedCouponDetail[];
 }
 
+export type BloodGroup = 'A+' | 'A-' | 'B+' | 'B-' | 'AB+' | 'AB-' | 'O+' | 'O-';
+export type BloodRequestStatus = 'ACTIVE' | 'FULFILLED' | 'CANCELLED';
+
+export interface RegisteredUser {
+  id: string;
+  fullName: string;
+  mobileNumber: string;
+  bloodGroup?: string | null;
+  location?: string | null;
+  lastSeenAt: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BloodRequest {
+  id: string;
+  requestCode: string;
+  requesterId: string;
+  requesterName: string;
+  patientName: string;
+  bloodGroup: BloodGroup | string;
+  hospitalLocation: string;
+  contactPhone: string;
+  unitsRequired: number;
+  description?: string | null;
+  urgency: string;
+  status: BloodRequestStatus;
+  fulfilledAt?: string | null;
+  cancelledAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BloodNotificationPayload {
+  bloodRequestId: string;
+  requestCode: string;
+  requesterId: string;
+  requesterName: string;
+  patientName: string;
+  bloodGroup: string;
+  hospitalLocation: string;
+  contactPhone: string;
+  unitsRequired: number;
+  description?: string | null;
+  urgency: string;
+  status: BloodRequestStatus | string;
+  createdAt: string;
+}
+
+export interface UserNotification {
+  id: string;
+  userId: string;
+  bloodRequestId?: string | null;
+  bloodRequest?: BloodRequest | null;
+  type: 'EMERGENCY_BLOOD_REQUEST' | 'BLOOD_REQUEST_FULFILLED' | 'BLOOD_REQUEST_CANCELLED' | string;
+  priorityTier: 'PRIORITY_1_BOTH' | 'PRIORITY_2_BLOOD' | 'PRIORITY_3_LOCATION' | 'FALLBACK_ALL' | string;
+  matchReason?: string | null;
+  title: string;
+  message: string;
+  payloadJson?: string | null;
+  payload?: BloodNotificationPayload | null;
+  isRead: boolean;
+  readAt?: string | null;
+  createdAt: string;
+}
+
+

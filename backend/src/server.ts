@@ -1,8 +1,13 @@
+import http from 'http';
 import app from './app';
 import { ENV } from './config/env';
 import prisma from './config/prisma';
+import { initSocket } from './config/socket';
 
-const server = app.listen(ENV.PORT, () => {
+const httpServer = http.createServer(app);
+initSocket(httpServer);
+
+const server = httpServer.listen(ENV.PORT, () => {
   console.log(`\n======================================================`);
   console.log(`🏥 MediPulse Multi-Hospital Backend API Server Running`);
   console.log(`📡 URL: http://localhost:${ENV.PORT}`);

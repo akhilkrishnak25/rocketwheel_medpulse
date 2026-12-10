@@ -27,6 +27,7 @@ import { PharmacyDashboardPage } from './pages/PharmacyDashboardPage';
 import { StaffRegistrationPage } from './pages/StaffRegistrationPage';
 import { LabTestsPage } from './pages/LabTestsPage';
 import { DepartmentsPage } from './pages/DepartmentsPage';
+import { EmergencyBloodPage } from './pages/EmergencyBloodPage';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
@@ -37,6 +38,7 @@ import { Button } from './components/ui/Button';
 import { ScrollToTop } from './components/common/ScrollToTop';
 import { NetworkStatusBanner } from './components/common/NetworkStatusBanner';
 import { PwaInstallPrompt } from './components/common/PwaInstallPrompt';
+import { FirstTimeProfileModal } from './components/common/FirstTimeProfileModal';
 import { initNativeApp } from './utils/nativeApp';
 
 const NativeAppBridge: React.FC = () => {
@@ -76,6 +78,7 @@ export const App: React.FC = () => {
       <NetworkStatusBanner />
       <ScrollToTop />
       <PwaInstallPrompt />
+      <FirstTimeProfileModal />
       <Routes>
         {/* Public Patient & Staff Journey (NO LOGIN REQUIRED FOR PATIENT BOOKING) */}
         <Route element={<PublicLayout />}>
@@ -92,6 +95,7 @@ export const App: React.FC = () => {
         <Route path="/check-appointment" element={<AppointmentLookupPage />} />
         <Route path="/departments" element={<DepartmentsPage />} />
         <Route path="/lab-tests" element={<LabTestsPage />} />
+        <Route path="/emergency-blood" element={<EmergencyBloodPage />} />
         
         {/* Real-time Authentication & Onboarding Routes */}
         <Route path="/staff/login" element={<StaffLoginPage />} />

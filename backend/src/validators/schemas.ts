@@ -716,5 +716,42 @@ export const validateCouponSchema = z.object({
   alreadyAppliedCodes: z.array(z.string()).optional().default([]),
 });
 
+// ==========================================
+// First-Time User Profile & Emergency Blood Schemas
+// ==========================================
+export const publicUserRegisterSchema = z.object({
+  fullName: z.string().min(2, 'Full Name is required (minimum 2 characters)').max(120),
+  mobileNumber: z
+    .string()
+    .regex(/^\+?[0-9\s-]{10,15}$/, 'Please enter a valid 10-digit mobile number'),
+  bloodGroup: z
+    .enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'])
+    .optional()
+    .nullable()
+    .or(z.literal('')),
+  location: z.string().max(120).optional().nullable(),
+});
+
+export const publicUserUpdateSchema = publicUserRegisterSchema.partial();
+
+export const createBloodRequestSchema = z.object({
+  requesterId: z.string().uuid('Valid registered user ID is required'),
+  patientName: z.string().min(2, 'Patient name is required (minimum 2 characters)').max(120),
+  bloodGroup: z.enum(['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']),
+  hospitalLocation: z.string().min(3, 'Hospital / location is required').max(200),
+  contactPhone: z
+    .string()
+    .regex(/^\+?[0-9\s-]{10,15}$/, 'Please enter a valid 10-digit contact phone number'),
+  unitsRequired: z.coerce.number().int().min(1, 'At least 1 unit is required').max(20, 'Maximum 20 units per request'),
+  description: z.string().max(600, 'Description cannot exceed 600 characters').optional().nullable(),
+  urgency: z.enum(['URGENT', 'CRITICAL', 'HIGH']).optional().default('URGENT'),
+});
+
+export const updateBloodRequestStatusSchema = z.object({
+  status: z.enum(['ACTIVE', 'FULFILLED', 'CANCELLED']),
+  requesterId: z.string().optional(),
+});
+
+
 
 

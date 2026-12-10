@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { FileText, Lock, Menu, X, ShieldCheck, Search, PhoneCall, Calendar, FlaskConical } from 'lucide-react';
+import { FileText, Lock, Menu, X, ShieldCheck, Search, PhoneCall, Calendar, FlaskConical, Droplets, User } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { RocketWheelLogo } from '../common/RocketWheelLogo';
+import { EmergencyNotificationBell } from '../common/EmergencyNotificationBell';
+import { useRegisteredUser } from '../../context/RegisteredUserContext';
 
 export const Navbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const { registeredUser, openSetupModal, openEditModal } = useRegisteredUser();
 
   const isActive = (path: string) => location.pathname === path;
 
@@ -77,10 +80,15 @@ export const Navbar: React.FC = () => {
               Specialities
             </Link>
             <Link
-              to="/#how-it-works"
-              className="text-sm font-semibold text-slate-600 hover:text-royal-600 transition-colors"
+              to="/emergency-blood"
+              className={`flex items-center gap-1.5 text-sm font-semibold transition-colors px-2.5 py-1 rounded-xl ${
+                isActive('/emergency-blood')
+                  ? 'text-rose-700 bg-rose-50 font-bold'
+                  : 'text-rose-600 hover:bg-rose-50'
+              }`}
             >
-              How It Works
+              <Droplets className="w-4 h-4 text-rose-600" />
+              Blood SOS
             </Link>
             <Link
               to="/check-appointment"
@@ -96,7 +104,29 @@ export const Navbar: React.FC = () => {
           </nav>
 
           {/* Right Action Buttons */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden md:flex items-center gap-2.5">
+            <EmergencyNotificationBell />
+
+            {registeredUser ? (
+              <button
+                type="button"
+                onClick={openEditModal}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-royal-50 text-slate-800 hover:text-royal-700 text-xs font-bold border border-slate-200 transition-colors"
+                title="Edit your saved profile"
+              >
+                <User className="w-3.5 h-3.5 text-royal-600" />
+                <span className="max-w-[100px] truncate">{registeredUser.fullName}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={openSetupModal}
+                className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-royal-50 text-royal-700 text-xs font-bold border border-royal-200 hover:bg-royal-100"
+              >
+                <User className="w-3.5 h-3.5" /> Profile Setup
+              </button>
+            )}
+
             <Link to="/register-hospital">
               <Button variant="ghost" size="sm" className="text-slate-600 hover:text-royal-600 text-xs font-semibold">
                 Partner with Us
@@ -115,8 +145,9 @@ export const Navbar: React.FC = () => {
             </Link>
           </div>
 
-          {/* Mobile hamburger menu toggle */}
-          <div className="flex md:hidden">
+          {/* Mobile notification bell + hamburger menu toggle */}
+          <div className="flex md:hidden items-center gap-1">
+            <EmergencyNotificationBell />
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100"
@@ -151,6 +182,26 @@ export const Navbar: React.FC = () => {
           >
             Diagnostic Lab Tests
           </Link>
+          <Link
+            to="/emergency-blood"
+            onClick={() => setMobileMenuOpen(false)}
+            className="flex items-center gap-2 px-3 py-2 rounded-lg text-base font-bold text-rose-700 bg-rose-50"
+          >
+            <Droplets className="w-4 h-4 text-rose-600" />
+            Emergency Blood Requests (SOS)
+          </Link>
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              if (registeredUser) openEditModal();
+              else openSetupModal();
+            }}
+            className="w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-base font-semibold text-royal-700 bg-royal-50"
+          >
+            <User className="w-4 h-4 text-royal-600" />
+            {registeredUser ? `My Profile (${registeredUser.fullName})` : 'Complete Profile Setup'}
+          </button>
           <Link
             to="/check-appointment"
             onClick={() => setMobileMenuOpen(false)}

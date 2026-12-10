@@ -16,6 +16,8 @@ import pharmacyRoutes from './pharmacy.routes';
 import uploadRoutes from './upload.routes';
 import advertisementRoutes from './advertisement.routes';
 import couponRoutes from './coupon.routes';
+import publicUserRoutes from './publicUser.routes';
+import bloodRequestRoutes from './bloodRequest.routes';
 
 const router = Router();
 
@@ -35,6 +37,8 @@ router.use('/pharmacy', pharmacyRoutes);
 router.use('/upload', uploadRoutes);
 router.use('/advertisements', advertisementRoutes);
 router.use('/coupons', couponRoutes);
+router.use('/public-users', publicUserRoutes);
+router.use('/blood-requests', bloodRequestRoutes);
 
 // Health check endpoint with database ping
 router.get('/health', async (req, res) => {
