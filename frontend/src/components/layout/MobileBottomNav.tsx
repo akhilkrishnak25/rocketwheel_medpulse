@@ -136,7 +136,7 @@ export const MobileBottomNav: React.FC = () => {
 
             <div className="space-y-3">
               <Link
-                to="/emergency-blood"
+                to="/emergency-blood?raise=1"
                 onClick={() => setEmergencyModalOpen(false)}
                 className="flex items-center justify-between p-3.5 rounded-2xl bg-gradient-to-r from-rose-600 to-red-600 text-white shadow-md"
               >
@@ -145,8 +145,8 @@ export const MobileBottomNav: React.FC = () => {
                     <Droplets className="w-5 h-5" />
                   </div>
                   <div>
-                    <div className="text-xs font-black">Emergency Blood Requests (SOS)</div>
-                    <div className="text-[11px] text-rose-100">Raise urgent request or help donors</div>
+                    <div className="text-xs font-black">Emergency Blood Request</div>
+                    <div className="text-[11px] text-rose-100">Request blood urgently & alert users live</div>
                   </div>
                 </div>
               </Link>

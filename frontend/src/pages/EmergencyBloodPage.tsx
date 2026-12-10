@@ -37,9 +37,11 @@ export const EmergencyBloodPage: React.FC = () => {
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
   const focusRequestId = searchParams.get('requestId');
+  const shouldAutoRaise = searchParams.get('raise') === '1';
 
   const {
     registeredUser,
+    isLoadingProfile,
     openSetupModal,
     openEditModal,
     notifications,
@@ -67,6 +69,19 @@ export const EmergencyBloodPage: React.FC = () => {
 
   // Detail Modal for clicking a request or notification
   const [selectedRequest, setSelectedRequest] = useState<BloodRequest | null>(null);
+
+  useEffect(() => {
+    if (shouldAutoRaise && !isLoadingProfile) {
+      if (registeredUser) {
+        setIsRaiseOpen(true);
+        const next = new URLSearchParams(searchParams);
+        next.delete('raise');
+        setSearchParams(next, { replace: true });
+      } else {
+        openSetupModal();
+      }
+    }
+  }, [shouldAutoRaise, isLoadingProfile, registeredUser]);
 
   useEffect(() => {
     if (registeredUser?.mobileNumber && !contactPhone) {

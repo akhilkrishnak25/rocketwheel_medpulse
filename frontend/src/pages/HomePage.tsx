@@ -24,6 +24,7 @@ import {
   Flame,
   Zap,
   FlaskConical,
+  Droplets,
 } from 'lucide-react';
 import { hospitalsApi } from '../api/hospitals.api';
 import { labApi } from '../api/lab.api';
@@ -208,6 +209,23 @@ export const HomePage: React.FC = () => {
                 Search Network <ArrowRight className="w-4 h-4 ml-1" />
               </Button>
             </form>
+
+            {/* Quick Emergency Blood Request Button */}
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                to="/emergency-blood?raise=1"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-extrabold shadow-lg border border-rose-400/40 transition-all hover:scale-[1.02]"
+              >
+                <Droplets className="w-4 h-4 text-white animate-pulse" />
+                Emergency Blood Request
+              </Link>
+              <Link
+                to="/emergency-blood"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-bold border border-white/20 transition-colors"
+              >
+                View Active Blood Requests
+              </Link>
+            </div>
 
             {/* Trust Highlights */}
             <div className="pt-4 flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-xs text-blue-100 font-medium">

@@ -5,7 +5,6 @@ import {
   Phone,
   User,
   Droplets,
-  MapPin,
   X,
   AlertCircle,
   PhoneCall,
@@ -17,8 +16,6 @@ import { useRegisteredUser } from '../../context/RegisteredUserContext';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { useToast } from '../ui/Toast';
-
-const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
 export const FirstTimeProfileModal: React.FC = () => {
   const navigate = useNavigate();
@@ -35,19 +32,15 @@ export const FirstTimeProfileModal: React.FC = () => {
     markAsRead,
   } = useRegisteredUser();
 
-  // First-Time Setup State
+  // First-Time Setup State (Full Name + Mobile Number only)
   const [fullName, setFullName] = useState('');
   const [mobileNumber, setMobileNumber] = useState('');
-  const [bloodGroup, setBloodGroup] = useState('');
-  const [location, setLocation] = useState('');
   const [setupError, setSetupError] = useState<string | null>(null);
   const [isSavingSetup, setIsSavingSetup] = useState(false);
 
   // Edit Profile State
   const [editName, setEditName] = useState('');
   const [editMobile, setEditMobile] = useState('');
-  const [editBloodGroup, setEditBloodGroup] = useState('');
-  const [editLocation, setEditLocation] = useState('');
   const [editError, setEditError] = useState<string | null>(null);
   const [isSavingEdit, setIsSavingEdit] = useState(false);
 
@@ -55,8 +48,6 @@ export const FirstTimeProfileModal: React.FC = () => {
     if (isEditModalOpen && registeredUser) {
       setEditName(registeredUser.fullName || '');
       setEditMobile(registeredUser.mobileNumber || '');
-      setEditBloodGroup(registeredUser.bloodGroup || '');
-      setEditLocation(registeredUser.location || '');
       setEditError(null);
     }
   }, [isEditModalOpen, registeredUser]);
@@ -82,8 +73,6 @@ export const FirstTimeProfileModal: React.FC = () => {
       const saved = await registerProfile({
         fullName: cleanName,
         mobileNumber: cleanMobile,
-        bloodGroup: bloodGroup || null,
-        location: location.trim() || null,
       });
       toast.success('Profile Saved!', `Welcome to MedPulse, ${saved.fullName}.`);
     } catch (err: any) {
@@ -114,10 +103,8 @@ export const FirstTimeProfileModal: React.FC = () => {
       await updateProfile({
         fullName: cleanName,
         mobileNumber: cleanMobile,
-        bloodGroup: editBloodGroup || null,
-        location: editLocation.trim() || null,
       });
-      toast.success('Profile Updated', 'Your name and contact details have been saved.');
+      toast.success('Profile Updated', 'Your name and phone number have been saved.');
     } catch (err: any) {
       setEditError(err?.message || 'Could not update profile.');
     } finally {
@@ -197,41 +184,6 @@ export const FirstTimeProfileModal: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 pt-1 border-t border-slate-100">
-                <div>
-                  <label className="block font-semibold text-slate-600 mb-1 flex items-center gap-1">
-                    <Droplets className="w-3.5 h-3.5 text-rose-500" />
-                    Blood Group <span className="text-slate-400 font-normal">(Optional)</span>
-                  </label>
-                  <select
-                    value={bloodGroup}
-                    onChange={(e) => setBloodGroup(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-semibold text-slate-800"
-                  >
-                    <option value="">Select</option>
-                    {BLOOD_GROUPS.map((bg) => (
-                      <option key={bg} value={bg}>
-                        {bg}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-slate-600 mb-1 flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-royal-500" />
-                    City / Location <span className="text-slate-400 font-normal">(Optional)</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    placeholder="e.g. Vizag"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-medium"
-                  />
-                </div>
-              </div>
-
               <p className="text-[11px] text-slate-400 flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                 Saved securely in MedPulse. You will not be asked again on future visits.
@@ -269,7 +221,7 @@ export const FirstTimeProfileModal: React.FC = () => {
                 </div>
                 <div>
                   <h3 className="text-sm font-black text-slate-900">My MedPulse Profile</h3>
-                  <p className="text-[11px] text-slate-500">Update your name, phone, or donor details</p>
+                  <p className="text-[11px] text-slate-500">Update your name and phone number</p>
                 </div>
               </div>
               <button
@@ -314,35 +266,6 @@ export const FirstTimeProfileModal: React.FC = () => {
                   className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-royal-500"
                   required
                 />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-semibold text-slate-600 mb-1">Blood Group</label>
-                  <select
-                    value={editBloodGroup}
-                    onChange={(e) => setEditBloodGroup(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-semibold"
-                  >
-                    <option value="">Not specified</option>
-                    {BLOOD_GROUPS.map((bg) => (
-                      <option key={bg} value={bg}>
-                        {bg}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-slate-600 mb-1">City / Location</label>
-                  <input
-                    type="text"
-                    value={editLocation}
-                    onChange={(e) => setEditLocation(e.target.value)}
-                    placeholder="e.g. Vizag"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50"
-                  />
-                </div>
               </div>
 
               <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">

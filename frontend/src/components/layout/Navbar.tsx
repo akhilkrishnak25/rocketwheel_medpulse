@@ -47,7 +47,7 @@ export const Navbar: React.FC = () => {
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-7">
+          <nav className="hidden md:flex items-center gap-4 lg:gap-6">
             <Link
               to="/hospitals"
               className={`text-sm font-semibold transition-colors ${
@@ -80,15 +80,15 @@ export const Navbar: React.FC = () => {
               Specialities
             </Link>
             <Link
-              to="/emergency-blood"
-              className={`flex items-center gap-1.5 text-sm font-semibold transition-colors px-2.5 py-1 rounded-xl ${
+              to="/emergency-blood?raise=1"
+              className={`flex items-center gap-1.5 text-xs lg:text-sm font-bold transition-colors px-3 py-1.5 rounded-xl border ${
                 isActive('/emergency-blood')
-                  ? 'text-rose-700 bg-rose-50 font-bold'
-                  : 'text-rose-600 hover:bg-rose-50'
+                  ? 'text-white bg-rose-600 border-rose-600 shadow-sm'
+                  : 'text-rose-700 bg-rose-50 border-rose-200 hover:bg-rose-600 hover:text-white'
               }`}
             >
-              <Droplets className="w-4 h-4 text-rose-600" />
-              Blood SOS
+              <Droplets className="w-4 h-4 shrink-0" />
+              Emergency Blood Request
             </Link>
             <Link
               to="/check-appointment"
@@ -183,12 +183,12 @@ export const Navbar: React.FC = () => {
             Diagnostic Lab Tests
           </Link>
           <Link
-            to="/emergency-blood"
+            to="/emergency-blood?raise=1"
             onClick={() => setMobileMenuOpen(false)}
             className="flex items-center gap-2 px-3 py-2 rounded-lg text-base font-bold text-rose-700 bg-rose-50"
           >
             <Droplets className="w-4 h-4 text-rose-600" />
-            Emergency Blood Requests (SOS)
+            Emergency Blood Request
           </Link>
           <button
             type="button"
