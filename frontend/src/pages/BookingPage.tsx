@@ -219,8 +219,19 @@ export const BookingPage: React.FC = () => {
       };
 
       const razorpayInstance = (window as any).Razorpay ? new (window as any).Razorpay(options) : null;
+      const shouldOpenRazorpay =
+        paymentOrder.mode === 'razorpay' ||
+        (paymentOrder.mode !== 'demo' &&
+          Boolean(paymentOrder.keyId) &&
+          !paymentOrder.keyId.includes('demo') &&
+          (paymentOrder.keyId.startsWith('rzp_live_') || paymentOrder.keyId.startsWith('rzp_test_')));
 
-      if (razorpayInstance && paymentOrder.keyId.startsWith('rzp_live_')) {
+      if (shouldOpenRazorpay) {
+        if (!razorpayInstance) {
+          setIsProcessingPayment(false);
+          setPaymentError('Razorpay Checkout could not load. Please check your internet connection and refresh.');
+          return;
+        }
         razorpayInstance.open();
       } else {
         setTimeout(async () => {

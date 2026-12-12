@@ -11,7 +11,7 @@ export interface CreateOrderParams {
 
 export class PaymentService {
   /**
-   * Generates / creates Razorpay Order
+   * Generates / creates Razorpay Order via Razorpay Orders REST API (or local order in demo/0-amount mode)
    */
   static async createOrder(params: CreateOrderParams) {
     const { appointmentId, amount, currency = 'INR', receipt } = params;
@@ -19,15 +19,69 @@ export class PaymentService {
       throw new Error('Online payments are temporarily unavailable');
     }
 
-    if (ENV.PAYMENT_MODE === 'razorpay') {
-      throw new Error('Razorpay integration is not configured yet');
+    const amountInPaise = Math.round(amount * 100);
+    const randomSuffix = crypto.randomBytes(8).toString('hex');
+
+    if (amountInPaise <= 0) {
+      return {
+        orderId: `free_${randomSuffix}`,
+        amount: 0,
+        amountRupees: 0,
+        currency,
+        receipt,
+        keyId: ENV.RAZORPAY_KEY_ID,
+        appointmentId,
+        mode: 'free' as const,
+      };
     }
 
-    const amountInPaise = Math.round(amount * 100);
+    if (ENV.PAYMENT_MODE === 'razorpay') {
+      if (!ENV.RAZORPAY_KEY_ID || !ENV.RAZORPAY_KEY_SECRET) {
+        throw new Error('Razorpay credentials (RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET) are missing.');
+      }
 
-    // If using real Razorpay API with actual credentials or in dev/sandbox mode:
-    // Generate valid Razorpay Order ID format: order_XXXXXXXXXXXXXXXX
-    const randomSuffix = crypto.randomBytes(8).toString('hex');
+      const authHeader = Buffer.from(
+        `${ENV.RAZORPAY_KEY_ID}:${ENV.RAZORPAY_KEY_SECRET}`
+      ).toString('base64');
+
+      const response = await fetch('https://api.razorpay.com/v1/orders', {
+        method: 'POST',
+        headers: {
+          Authorization: `Basic ${authHeader}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          amount: amountInPaise,
+          currency,
+          receipt: receipt.slice(0, 40),
+          notes: {
+            appointmentId,
+          },
+        }),
+      });
+
+      const data: any = await response.json().catch(() => ({}));
+      if (!response.ok || !data?.id) {
+        const errMsg =
+          data?.error?.description ||
+          data?.error?.reason ||
+          `Razorpay order creation failed (HTTP ${response.status})`;
+        throw new Error(errMsg);
+      }
+
+      return {
+        orderId: data.id as string,
+        amount: Number(data.amount ?? amountInPaise),
+        amountRupees: amount,
+        currency: (data.currency as string) || currency,
+        receipt: (data.receipt as string) || receipt,
+        keyId: ENV.RAZORPAY_KEY_ID,
+        appointmentId,
+        mode: 'razorpay' as const,
+      };
+    }
+
+    // Demo / Sandbox simulated order
     const orderId = `order_${randomSuffix}`;
 
     return {
@@ -38,6 +92,7 @@ export class PaymentService {
       receipt,
       keyId: ENV.RAZORPAY_KEY_ID,
       appointmentId,
+      mode: 'demo' as const,
     };
   }
 

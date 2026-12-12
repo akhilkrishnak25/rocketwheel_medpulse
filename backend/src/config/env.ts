@@ -32,7 +32,7 @@ if (isProduction) {
   }
 
   if (paymentMode === 'razorpay') {
-    const missingPaymentVariables = ['RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET', 'RAZORPAY_WEBHOOK_SECRET']
+    const missingPaymentVariables = ['RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET']
       .filter((name) => !process.env[name]);
     if (missingPaymentVariables.length > 0) {
       throw new Error(`Missing Razorpay environment variables: ${missingPaymentVariables.join(', ')}`);

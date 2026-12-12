@@ -34,6 +34,7 @@ export interface PendingAppointmentResponse {
     receipt: string;
     keyId: string;
     appointmentId: string;
+    mode?: 'razorpay' | 'demo' | 'free';
   };
 }
 
